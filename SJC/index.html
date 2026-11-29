@@ -203,6 +203,22 @@
       flex-direction: column; /* faixa de aviso (opcional) em cima, iframe ocupa o resto */
     }
 
+    /* iPhone/iPad com o app na tela inicial (iOS 26+): o sistema desfoca o topo da página, a menos que encontre ali um
+       elemento fixo, opaco, de largura total e com mais de 10px de altura. Esta barra, na cor de fundo, é esse elemento;
+       o body desce a mesma altura para ela não cobrir nada. */
+    .barra-topo-ios { display: none; }
+    html.ios-app body { padding-top: 12px; }
+    html.ios-app .barra-topo-ios {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background-color: var(--cor-fundo-home, #9966FF);
+      z-index: 9000;
+    }
+
     /* Iframe Responsivo */
     .app-iframe {
       width: 100%;
@@ -229,9 +245,6 @@
       text-align: center;
       line-height: 1.3;
     }
-    /* iPhone com o app na tela inicial: o iOS desfoca o topo, junto à barra de status; a folga deixa o desfoque em área vazia */
-    .faixa-aviso.ios-app { padding-top: 32px; }
-    .faixa-aviso.ios-app .faixa-aviso-fechar { top: calc(50% + 11px); }
     .faixa-aviso-fechar {
       position: absolute;
       right: 6px;
@@ -388,6 +401,12 @@
 </head>
 <body>
 
+  <div class="barra-topo-ios" aria-hidden="true"></div>
+  <script>
+    // navigator.standalone só existe no iOS e só é true quando a página abre pelo ícone da tela inicial.
+    if (navigator.standalone === true) document.documentElement.classList.add('ios-app');
+  </script>
+
   <!-- 📣 FAIXA DE AVISO: aparece a cada carregamento da página; o X só a esconde até recarregar -->
   <div id="faixa-aviso" class="faixa-aviso" role="status">
 <img src="https://app.desenvolvi.site/logo-rede-primeiros-anos.png" alt="Rede Primeiros Anos" style="width: 110px; margin-right: 14px; flex-shrink: 0">
@@ -395,8 +414,6 @@
     <button type="button" class="faixa-aviso-fechar" aria-label="Fechar aviso" onclick="fecharFaixaAviso()">&times;</button>
   </div>
   <script>
-    // navigator.standalone só existe no iOS e só é true quando a página abre pelo ícone da tela inicial.
-    if (navigator.standalone === true) document.getElementById('faixa-aviso').classList.add('ios-app');
     // O X só esconde a faixa nesta carga da página; ao recarregar, ela aparece de novo (nada é gravado).
     function fecharFaixaAviso() {
       document.getElementById('faixa-aviso').style.display = 'none';
